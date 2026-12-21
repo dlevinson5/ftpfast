@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  launchd agent for ftpfastsrv on macOS. Runs as the logged-in user.
+  Install (the sed fills in your absolute home directory, which launchd cannot expand itself):
+
+    sed "s#__HOME__#$HOME#g" deploy/launchd/com.ftpfast.ftpfastsrv.plist \
+      > ~/Library/LaunchAgents/com.ftpfast.ftpfastsrv.plist
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ftpfast.ftpfastsrv.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ftpfast.ftpfastsrv</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/ftpfastsrv</string>
+    <string>--config</string>
+    <string>__HOME__/.config/ftpfast/ftpfastsrv.yaml</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <key>ExitTimeOut</key>
+  <integer>45</integer>
+
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/ftpfastsrv.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/ftpfastsrv.log</string>
+
+  <key>SoftResourceLimits</key>
+  <dict>
+    <key>NumberOfFiles</key>
+    <integer>8192</integer>
+  </dict>
+</dict>
+</plist>

@@ -1,0 +1,50 @@
+# /etc/ftpfast/ftpfastsrv.yaml — sample ftpfastsrv configuration.
+# Reload without dropping transfers: sudo systemctl reload ftpfastsrv  (sends SIGHUP)
+
+server:
+  listen_addr: "0.0.0.0:2121"
+  allow_plaintext_auth: false        # true allows PASS / data without AUTH TLS + PROT P (not recommended)
+  idle_timeout: "10m"
+  max_connections: 512
+  max_connections_per_ip: 32
+  extensions:
+    multipart_advertise: true        # advertise X-MP in FEAT and enable SITE MP* commands
+  tls:
+    min_version: "1.2"               # "1.2" or "1.3"
+    cert_file: "/etc/ftpfast/tls/server.crt"
+    key_file: "/etc/ftpfast/tls/server.key"
+  passive:
+    nat_public_ip: ""                # public IPv4 advertised in PASV replies when behind NAT
+    port_min: 50000
+    port_max: 50499
+
+storage:
+  root_dir: "/var/lib/ftpfast/data"  # users are jailed to <root_dir>/<home_dir>/
+  sync_on_commit: true               # fsync assembled files before the atomic rename
+
+multipart:
+  default_part_size_mib: 16          # clamped to 5..5120 MiB
+  upload_concurrency: 16
+  download_concurrency: 16
+  slab_buffer_mib: 512               # memory bound for in-flight upload slabs / download ring buffer
+  spill_to_disk: true
+  state_dir: "/var/lib/ftpfast/manifests"
+  orphan_sweeper:
+    enabled: true
+    interval: "1h"
+    max_age: "24h"
+    dry_run: false
+
+users:
+  - username: "media-ingest"
+    # Generate with: printf '%s' 'your-password' | ftpfastsrv --hash-password
+    password_hash: "$argon2id$v=19$m=65536,t=3,p=4$REPLACE_SALT$REPLACE_HASH"
+    home_dir: "prod-media/ingest/media-ingest"
+    read_only: false
+    max_upload_bps: 0                # 0 = unlimited (bytes/sec, per data stream)
+    max_download_bps: 0
+
+telemetry:
+  health_listen_addr: "127.0.0.1:9121"   # GET /healthz and /metrics
+  log_format: "json"                      # "json" or "text"
+  log_level: "info"                       # debug | info | warn | error
