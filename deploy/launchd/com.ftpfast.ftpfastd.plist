@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  launchd agent for ftpfastd on macOS. Runs as the logged-in user.
+  Install (the sed fills in your absolute home directory, which launchd cannot expand itself):
+
+    sed "s#__HOME__#$HOME#g" deploy/launchd/com.ftpfast.ftpfastd.plist \
+      > ~/Library/LaunchAgents/com.ftpfast.ftpfastd.plist
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ftpfast.ftpfastd.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ftpfast.ftpfastd</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/ftpfastd</string>
+    <string>--config</string>
+    <string>__HOME__/.config/ftpfast/ftpfastd.yaml</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <key>ExitTimeOut</key>
+  <integer>45</integer>
+
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/ftpfastd.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/ftpfastd.log</string>
+
+  <key>SoftResourceLimits</key>
+  <dict>
+    <key>NumberOfFiles</key>
+    <integer>8192</integer>
+  </dict>
+</dict>
+</plist>

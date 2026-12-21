@@ -1,0 +1,36 @@
+[Unit]
+Description=ftpfastd FTP/FTPS Multipart Transfer Daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ftpfast
+Group=ftpfast
+EnvironmentFile=-/etc/default/ftpfastd
+ExecStart=/usr/local/bin/ftpfastd --config /etc/ftpfast/ftpfastd.yaml
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=45s
+Restart=on-failure
+RestartSec=5s
+
+LimitNOFILE=65536
+TasksMax=8192
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/ftpfast
+ReadOnlyPaths=/etc/ftpfast
+
+[Install]
+WantedBy=multi-user.target

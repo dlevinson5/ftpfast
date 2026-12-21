@@ -1,0 +1,6 @@
+data/
+manifests/
+client-state/
+downloads/
+sample.bin
+server.log

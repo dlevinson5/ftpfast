@@ -1,0 +1,57 @@
+# Demo ftpfastd configuration. All paths are relative to the demo/ directory,
+# so run the server from there: ../bin/ftpfastd --config ftpfastd.yaml
+server:
+  listen_addr: "127.0.0.1:2121"
+  allow_plaintext_auth: false
+  idle_timeout: "10m"
+  max_connections: 64
+  max_connections_per_ip: 32
+  extensions:
+    multipart_advertise: true
+  tls:
+    min_version: "1.2"
+    cert_file: "tls/server.crt"
+    key_file: "tls/server.key"
+  passive:
+    nat_public_ip: ""
+    port_min: 50000
+    port_max: 50099
+
+storage:
+  root_dir: "data"
+  sync_on_commit: true
+
+multipart:
+  default_part_size_mib: 5
+  upload_concurrency: 4
+  download_concurrency: 4
+  slab_buffer_mib: 64
+  spill_to_disk: true
+  state_dir: "manifests"
+  orphan_sweeper:
+    enabled: true
+    interval: "1h"
+    max_age: "24h"
+    dry_run: false
+
+users:
+  - username: "test"
+    # Argon2id hash of the password "password"
+    password_hash: "$argon2id$v=19$m=65536,t=3,p=4$pyebuOjyvWlEl8z2oqFbQg$BqoQKzXzoyrKudmVB9Hi4zMqTWKlx0k8+w3OaBag94I"
+    home_dir: "demo/test"
+    read_only: false
+    max_upload_bps: 0
+    max_download_bps: 0
+
+  - username: "test2"
+    # Argon2id hash of the password "password2"
+    password_hash: "$argon2id$v=19$m=65536,t=3,p=4$Vek9DXutvqmDsUSpF8kKdQ$HhUsescKmEfm4nSR7T1PwY19ADxJvM87aR0Y5ilLR2w"
+    home_dir: "demo/test2"
+    read_only: false
+    max_upload_bps: 2097152     # 2 MiB/s per data connection, simulates a slow WAN link
+    max_download_bps: 2097152
+
+telemetry:
+  health_listen_addr: "127.0.0.1:9121"
+  log_format: "text"
+  log_level: "info"
