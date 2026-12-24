@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net6.0</TargetFrameworks>
+    <AssemblyName>FtpFast</AssemblyName>
+    <RootNamespace>FtpFast</RootNamespace>
+    <LangVersion>8.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <PackageId>FtpFast</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>ftpfast</Authors>
+    <Description>.NET client SDK for ftpfast servers: standard FTP/FTPS plus fast multipart (X-MP) uploads and range downloads. No third-party dependencies.</Description>
+    <PackageTags>ftp;ftps;multipart;upload;download;ftpfast</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/dlevinson5/ftpfast</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="FtpFast.Tests" />
+  </ItemGroup>
+
+</Project>

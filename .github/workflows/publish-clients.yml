@@ -1,0 +1,92 @@
+name: Publish client SDKs
+
+# Publishes the client SDKs to GitHub:
+#   - Go:     a `clients/golang/vX.Y.Z` tag (Go modules in a subdirectory are versioned by that tag; no registry needed)
+#   - Node.js: @dlevinson5/ftpfast on GitHub Packages (npm registry)
+#   - .NET:   FtpFast on GitHub Packages (NuGet feed)
+# The package version is the pushed tag without the leading "v" (v1.2.3 -> 1.2.3).
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, without the leading v (for example 1.2.3)'
+        required: true
+
+env:
+  VERSION: ${{ github.event.inputs.version || github.ref_name }}
+
+jobs:
+  golang:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: clients/golang/go.mod
+      - name: Test
+        working-directory: clients/golang
+        run: go vet ./... && go test ./...
+      - name: Tag module
+        run: |
+          version="${VERSION#v}"
+          tag="clients/golang/v${version}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null 2>&1; then
+            echo "${tag} already exists"
+          else
+            git tag "${tag}" "${GITHUB_SHA}"
+            git push origin "${tag}"
+          fi
+
+  nodejs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@dlevinson5'
+      - name: Set version
+        working-directory: clients/nodejs
+        run: npm version "${VERSION#v}" --no-git-tag-version --allow-same-version
+      - name: Build and test
+        working-directory: clients/nodejs
+        run: npm ci --no-audit --no-fund && npm test
+      - name: Publish
+        working-directory: clients/nodejs
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish
+
+  dotnet:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+      - name: Test
+        working-directory: clients/.net
+        run: dotnet test
+      - name: Pack
+        working-directory: clients/.net
+        run: dotnet pack src/FtpFast/FtpFast.csproj -c Release -p:Version="${VERSION#v}" -o nupkg
+      - name: Publish
+        working-directory: clients/.net
+        run: >
+          dotnet nuget push "nupkg/*.nupkg"
+          --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+          --api-key "${{ secrets.GITHUB_TOKEN }}"
+          --skip-duplicate

@@ -7,6 +7,8 @@
 
 ## 1. Architecture & Repository Layout
 
+Client SDKs for Go, Node.js (TypeScript) and .NET (C#) are specified separately in [CLIENT_API_SPEC.md](CLIENT_API_SPEC.md) and live in `clients/`.
+
 Two binaries built from one Go 1.22+ module:
 * `ftpfastsrv` — FTP/FTPS daemon backed by a multipart object storage engine.
 * `ftpfast` — CLI client supporting standard FTP/FTPS workflows and optional multipart-aware resume/control.
