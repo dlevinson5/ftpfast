@@ -1,0 +1,17 @@
+{
+  "name": "ftpfast-example-upload-comparison",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Uploads a 500 MB file with and without multipart to compare the elapsed time.",
+  "scripts": {
+    "build": "npm --prefix ../../clients/nodejs install --no-audit --no-fund && npm --prefix ../../clients/nodejs run build && tsc -p tsconfig.json",
+    "start": "npm run build && node dist/upload-comparison.js"
+  },
+  "dependencies": {
+    "@dlevinson5/ftpfast": "file:../../clients/nodejs"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "typescript": "^5.4.0"
+  }
+}

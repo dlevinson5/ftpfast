@@ -31,8 +31,11 @@ When adding new features use the **superpowers** skills/workflow:
 - `README.md` — End-user documentation, install steps (Linux & OS X/macOS), shortcuts 
 - `install.sh` — Installer script for Linux and macOS.
 - `docs/SPEC.md` — Authoritative technical and UI specification derived from the codebase.
+- `docs/CLIENT_API_SPEC.md` — Language independent API specification that every client SDK must follow.
 - `src/` —  source code location 
-- 
+- `clients/` — Client SDKs (`golang/`, `nodejs/` TypeScript, `.net/` C#). Each is a separate module/project outside the root Go module, so the root zero-dependency and Go 1.21 rules apply to the Go SDK (`go 1.21`, standard library only) but `make vet`/`make test` do not cover them; use `make clients-test`. Keep the three SDKs and `docs/CLIENT_API_SPEC.md` in sync.
+- `examples/` — One upload-comparison example per SDK (500 MB, multipart vs. single stream).
+
 ## Commands
 
 Run from `/Users/dave/git/ftpfast`:

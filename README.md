@@ -565,6 +565,20 @@ When `multipart_advertise: true`, `FEAT` includes `X-MP INIT;PART;COMPLETE;STATU
 
 ---
 
+## Client SDKs
+
+Libraries for using the multipart verbs (`MPINIT`, `MPPART`, `MPCOMPLETE`, `MPSTATUS`, `MPABORT`) from your own programs live in [clients/](clients/README.md). All three expose the same `FTPFast` controller and `FTPFastConfig`, defined by the [Client API Specification](docs/CLIENT_API_SPEC.md):
+
+| SDK | Folder |
+|-----|--------|
+| Go | [clients/golang](clients/golang) |
+| Node.js (TypeScript) | [clients/nodejs](clients/nodejs) |
+| .NET (C#) | [clients/.net](clients/.net) |
+
+The [examples/](examples/README.md) folder has one program per language that uploads a 500 MB file with and without multipart and compares the times.
+
+---
+
 ## Repository layout
 
 ```text
@@ -580,5 +594,8 @@ src/telemetry/    JSON logging, /healthz, /metrics
 deploy/                systemd unit, launchd plist, sample server config
 cfg/                   sample ftpfastsrv.yaml
 docs/SPEC.md           specification
+docs/CLIENT_API_SPEC.md  client SDK API specification
+clients/               client SDKs: golang/, nodejs/ (TypeScript), .net/ (C#)
+examples/              upload-comparison examples for each SDK
 install.sh             curl installer
 ```

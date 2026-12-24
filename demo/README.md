@@ -121,7 +121,7 @@ Credentials can be given in the URL, so no config is needed (use `--insecure` fo
 self-signed cert):
 
 ```sh
-U=ftp://test:password@69.16.215.76:2121
+U=ftp://test:password@127.0.0.1:2121
 ../bin/ftpfast --insecure cp sample.bin $U/uploads/sample.bin    # upload
 ../bin/ftpfast --insecure ls $U/uploads
 ../bin/ftpfast --insecure mv $U/uploads/sample.bin $U/uploads/renamed.bin   # server-side rename
